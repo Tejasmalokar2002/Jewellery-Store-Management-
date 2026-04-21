@@ -13,11 +13,13 @@ import com.example.jewelleryshop.repository.UserRepository;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 import java.util.List;
 import java.util.stream.Collectors;
 
 @Service
+@Transactional
 public class CartService {
 
     @Autowired
@@ -53,8 +55,7 @@ public class CartService {
     public List<CartDTO> getCart() {
         String email = SecurityContextHolder.getContext().getAuthentication().getName();
         User user = userRepository.findByEmail(email).orElseThrow(() -> new RuntimeException("User not found"));
-        return cartRepository.findAll().stream()
-                .filter(cart -> cart.getUser().equals(user))
+        return cartRepository.findByUser(user).stream()
                 .map(cartMapper::toDto)
                 .collect(Collectors.toList());
     }
@@ -67,5 +68,11 @@ public class CartService {
 
     public void removeFromCart(Long id) {
         cartRepository.deleteById(id);
+    }
+
+    public void clearCart() {
+        String email = SecurityContextHolder.getContext().getAuthentication().getName();
+        User user = userRepository.findByEmail(email).orElseThrow(() -> new RuntimeException("User not found"));
+        cartRepository.deleteByUser(user);
     }
 }

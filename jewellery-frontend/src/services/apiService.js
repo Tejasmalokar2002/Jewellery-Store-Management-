@@ -123,3 +123,52 @@ export const adminService = {
     return response.data.data;
   },
 };
+
+export const addressService = {
+  getAddresses: async () => {
+    const response = await api.get('/addresses');
+    return response.data.data;
+  },
+  createAddress: async (addressData) => {
+    const response = await api.post('/addresses', addressData);
+    return response.data.data;
+  },
+  updateAddress: async (id, addressData) => {
+    const response = await api.put(`/addresses/${id}`, addressData);
+    return response.data.data;
+  },
+  deleteAddress: async (id) => {
+    const response = await api.delete(`/addresses/${id}`);
+    return response.data.data;
+  },
+  setAsDefault: async (id) => {
+    const response = await api.put(`/addresses/${id}/default`);
+    return response.data.data;
+  },
+};
+
+export const wishlistService = {
+  getWishlist: async () => {
+    const response = await api.get('/wishlist');
+    return response.data.data;
+  },
+  addToWishlist: async (productId) => {
+    const response = await api.post(`/wishlist/${productId}`);
+    return response.data.data;
+  },
+  removeFromWishlist: async (productId) => {
+    const response = await api.delete(`/wishlist/${productId}`);
+    return response.data.data;
+  },
+};
+
+export const paymentService = {
+  processPayment: async (paymentData) => {
+    const response = await api.post('/payments/process', paymentData);
+    return response.data.data;
+  },
+  getPaymentMethods: async () => {
+    const response = await api.get('/payments/methods');
+    return response.data.data;
+  },
+};

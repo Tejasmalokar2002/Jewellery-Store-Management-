@@ -11,11 +11,13 @@ import com.example.jewelleryshop.repository.WishlistRepository;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 import java.util.List;
 import java.util.stream.Collectors;
 
 @Service
+@Transactional
 public class WishlistService {
 
     @Autowired
@@ -30,10 +32,10 @@ public class WishlistService {
     @Autowired
     private WishlistMapper wishlistMapper;
 
-    public WishlistDTO addToWishlist(WishlistDTO wishlistDTO) {
+    public WishlistDTO addToWishlist(Long productId) {
         String email = SecurityContextHolder.getContext().getAuthentication().getName();
         User user = userRepository.findByEmail(email).orElseThrow(() -> new RuntimeException("User not found"));
-        Product product = productRepository.findById(wishlistDTO.getProductId()).orElseThrow(() -> new RuntimeException("Product not found"));
+        Product product = productRepository.findById(productId).orElseThrow(() -> new RuntimeException("Product not found"));
 
         Wishlist wishlist = new Wishlist();
         wishlist.setUser(user);
@@ -45,13 +47,15 @@ public class WishlistService {
     public List<WishlistDTO> getWishlist() {
         String email = SecurityContextHolder.getContext().getAuthentication().getName();
         User user = userRepository.findByEmail(email).orElseThrow(() -> new RuntimeException("User not found"));
-        return wishlistRepository.findAll().stream()
-                .filter(wishlist -> wishlist.getUser().equals(user))
+        return wishlistRepository.findByUser(user).stream()
                 .map(wishlistMapper::toDto)
                 .collect(Collectors.toList());
     }
 
-    public void removeFromWishlist(Long id) {
-        wishlistRepository.deleteById(id);
+    public void removeFromWishlist(Long productId) {
+        String email = SecurityContextHolder.getContext().getAuthentication().getName();
+        User user = userRepository.findByEmail(email).orElseThrow(() -> new RuntimeException("User not found"));
+        Product product = productRepository.findById(productId).orElseThrow(() -> new RuntimeException("Product not found"));
+        wishlistRepository.deleteByUserAndProduct(user, product);
     }
 }

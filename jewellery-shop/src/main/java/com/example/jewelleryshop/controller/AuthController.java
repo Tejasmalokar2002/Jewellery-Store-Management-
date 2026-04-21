@@ -7,6 +7,7 @@ import com.example.jewelleryshop.dto.LoginRequest;
 import com.example.jewelleryshop.dto.RegisterRequest;
 import com.example.jewelleryshop.repository.UserRepository;
 import com.example.jewelleryshop.util.JwtUtil;
+import jakarta.validation.Valid;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.authentication.AuthenticationManager;
@@ -35,7 +36,7 @@ public class AuthController {
     private JwtUtil jwtUtil;
 
     @PostMapping("/register")
-    public ResponseEntity<ApiResponse<User>> register(@RequestBody RegisterRequest registerRequest) {
+    public ResponseEntity<ApiResponse<User>> register(@Valid @RequestBody RegisterRequest registerRequest) {
         User user = new User();
         user.setName(registerRequest.getName());
         user.setEmail(registerRequest.getEmail());
@@ -45,18 +46,18 @@ public class AuthController {
     }
 
     @PostMapping("/login")
-    public ResponseEntity<ApiResponse<AuthResponse>> login(@RequestBody LoginRequest loginRequest) throws Exception {
+    public ResponseEntity<ApiResponse<AuthResponse>> login(@Valid @RequestBody LoginRequest loginRequest) throws Exception {
         try {
             authenticationManager.authenticate(
-                    new UsernamePasswordAuthenticationToken(loginRequest.getEmail(), loginRequest.getPassword())
+                new UsernamePasswordAuthenticationToken(loginRequest.getEmail(), loginRequest.getPassword())
             );
         } catch (Exception e) {
-            return ResponseEntity.badRequest().body(new ApiResponse<>(null, "Incorrect username or password", false));
+            throw new Exception("Incorrect username or password", e);
         }
 
-        final UserDetails userDetails = userRepository.findByEmail(loginRequest.getEmail()).get();
-        final String jwt = jwtUtil.generateToken(userDetails);
+        User user = userRepository.findByEmail(loginRequest.getEmail()).orElseThrow(() -> new Exception("User not found"));
+        final String jwt = jwtUtil.generateToken(user.getEmail());
         
-        return ResponseEntity.ok(new ApiResponse<>(new AuthResponse(jwt), "Login successful", true));
+        return ResponseEntity.ok(new ApiResponse<>(new AuthResponse(jwt, user), "Login successful: " + user.getName(), true));
     }
 }

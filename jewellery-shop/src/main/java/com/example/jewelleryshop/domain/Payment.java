@@ -1,6 +1,7 @@
 package com.example.jewelleryshop.domain;
 
 import com.example.jewelleryshop.common.PaymentMethod;
+import com.example.jewelleryshop.common.PaymentStatus;
 import com.fasterxml.jackson.annotation.JsonIgnore;
 import jakarta.persistence.*;
 import lombok.AllArgsConstructor;
@@ -32,7 +33,8 @@ public class Payment {
 
     private double amount;
 
-    private String status;
+    @Enumerated(EnumType.STRING)
+    private PaymentStatus status;
 
     private Date createdAt = new Date();
 }

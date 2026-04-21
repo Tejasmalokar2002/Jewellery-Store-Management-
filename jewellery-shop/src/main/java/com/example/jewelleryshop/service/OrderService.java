@@ -83,4 +83,23 @@ public class OrderService {
         order.setStatus(OrderStatus.valueOf(status));
         return orderMapper.toDto(orderRepository.save(order));
     }
+
+    public OrderDTO cancelOrder(Long id) {
+        Order order = orderRepository.findById(id).orElseThrow(() -> new RuntimeException("Order not found"));
+        if (order.getStatus() == OrderStatus.DELIVERED || order.getStatus() == OrderStatus.CANCELLED) {
+            throw new RuntimeException("Order cannot be cancelled in its current state");
+        }
+        order.setStatus(OrderStatus.CANCELLED);
+        return orderMapper.toDto(orderRepository.save(order));
+    }
+
+    public OrderDTO trackOrder(Long id) {
+        return getOrder(id);
+    }
+
+    public OrderDTO shipOrder(Long id) {
+        Order order = orderRepository.findById(id).orElseThrow(() -> new RuntimeException("Order not found"));
+        order.setStatus(OrderStatus.SHIPPED);
+        return orderMapper.toDto(orderRepository.save(order));
+    }
 }

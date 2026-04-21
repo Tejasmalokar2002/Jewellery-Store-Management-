@@ -16,21 +16,21 @@ public class WishlistController {
     @Autowired
     private WishlistService wishlistService;
 
-    @PostMapping
-    public ResponseEntity<ApiResponse<WishlistDTO>> addToWishlist(@RequestBody WishlistDTO wishlistDTO) {
-        WishlistDTO item = wishlistService.addToWishlist(wishlistDTO);
-        return ResponseEntity.ok(new ApiResponse<>(item, "Item added to wishlist", true));
+    @PostMapping("/{productId}")
+    public ResponseEntity<ApiResponse<WishlistDTO>> addToWishlist(@PathVariable Long productId) {
+        WishlistDTO addedItem = wishlistService.addToWishlist(productId);
+        return ResponseEntity.ok(new ApiResponse<>(addedItem, "Product added to wishlist", true));
     }
 
     @GetMapping
     public ResponseEntity<ApiResponse<List<WishlistDTO>>> getWishlist() {
-        List<WishlistDTO> items = wishlistService.getWishlist();
-        return ResponseEntity.ok(new ApiResponse<>(items, "Wishlist retrieved successfully", true));
+        List<WishlistDTO> wishlistItems = wishlistService.getWishlist();
+        return ResponseEntity.ok(new ApiResponse<>(wishlistItems, "Wishlist retrieved successfully", true));
     }
 
-    @DeleteMapping("/{id}")
-    public ResponseEntity<ApiResponse<Void>> removeFromWishlist(@PathVariable Long id) {
-        wishlistService.removeFromWishlist(id);
-        return ResponseEntity.ok(new ApiResponse<>(null, "Item removed from wishlist", true));
+    @DeleteMapping("/{productId}")
+    public ResponseEntity<ApiResponse<Void>> removeFromWishlist(@PathVariable Long productId) {
+        wishlistService.removeFromWishlist(productId);
+        return ResponseEntity.ok(new ApiResponse<>(null, "Product removed from wishlist", true));
     }
 }

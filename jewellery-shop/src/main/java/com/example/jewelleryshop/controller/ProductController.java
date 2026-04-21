@@ -5,6 +5,7 @@ import com.example.jewelleryshop.domain.Product;
 import com.example.jewelleryshop.dto.ProductDTO;
 import com.example.jewelleryshop.mapper.ProductMapper;
 import com.example.jewelleryshop.service.ProductService;
+import jakarta.validation.Valid;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
@@ -40,14 +41,14 @@ public class ProductController {
     }
 
     @PostMapping
-    public ResponseEntity<ApiResponse<ProductDTO>> createProduct(@RequestBody ProductDTO productDTO) {
+    public ResponseEntity<ApiResponse<ProductDTO>> createProduct(@Valid @RequestBody ProductDTO productDTO) {
         Product product = productMapper.toEntity(productDTO);
         ProductDTO created = productMapper.toDto(productService.createProduct(product, productDTO.getCategoryId()));
         return ResponseEntity.ok(new ApiResponse<>(created, "Product created successfully", true));
     }
 
     @PutMapping("/{id}")
-    public ResponseEntity<ApiResponse<ProductDTO>> updateProduct(@PathVariable Long id, @RequestBody ProductDTO productDTO) {
+    public ResponseEntity<ApiResponse<ProductDTO>> updateProduct(@PathVariable Long id, @Valid @RequestBody ProductDTO productDTO) {
         Product product = productMapper.toEntity(productDTO);
         ProductDTO updated = productMapper.toDto(productService.updateProduct(id, product, productDTO.getCategoryId()));
         return ResponseEntity.ok(new ApiResponse<>(updated, "Product updated successfully", true));

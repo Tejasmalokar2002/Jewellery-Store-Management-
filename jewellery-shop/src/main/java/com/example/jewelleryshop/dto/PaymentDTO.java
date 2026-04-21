@@ -1,6 +1,7 @@
 package com.example.jewelleryshop.dto;
 
 import com.example.jewelleryshop.common.PaymentMethod;
+import com.example.jewelleryshop.common.PaymentStatus;
 import lombok.AllArgsConstructor;
 import lombok.Data;
 import lombok.NoArgsConstructor;
@@ -14,5 +15,5 @@ public class PaymentDTO {
     private PaymentMethod paymentMethod;
     private String transactionId;
     private double amount;
-    private String status;
+    private PaymentStatus status;
 }
